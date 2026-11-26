@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Filon — trouve ton alternance, sache qui répond</title>
+<meta name="description" content="Les offres d'alternance autour de toi, les entreprises qui recrutent des alternants, ta candidature prête, et ce que les autres étudiants vivent vraiment avec chaque entreprise.">
+<meta name="theme-color" content="#0E1216">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Cpath d=%27M8 0h16l8 8v16l-8 8H8l-8-8V8z%27 fill=%27%230E1216%27/%3E%3Cpath d=%27M10.5 25V8.2H22M10.5 16.2H15%27 fill=%27none%27 stroke=%27%23FFC93C%27 stroke-width=%273.6%27/%3E%3Cpath d=%27M20.6 12.4l3.8 3.8-3.8 3.8-3.8-3.8z%27 fill=%27%23FF9D1B%27/%3E%3C/svg%3E">
+<link rel="preload" href="polices/geologica-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.min.css">
+<link rel="stylesheet" href="style.css?v=50">
+</head>
+<body>
+<header class="barre">
+  <a class="marque" href="#" data-vue="offres" aria-label="Filon, accueil">
+    <span class="logo" aria-hidden="true"><svg viewBox="0 0 32 32"><defs><linearGradient id="lg-or" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFE48A"/><stop offset=".45" stop-color="#FFC93C"/><stop offset="1" stop-color="#FF9D1B"/></linearGradient></defs><path d="M8 0h16l8 8v16l-8 8H8l-8-8V8z" fill="#1F272F"/><path d="M10.5 25V8.2H22M10.5 16.2H15" fill="none" stroke="url(#lg-or)" stroke-width="3.6"/><path d="M20.6 12.4l3.8 3.8-3.8 3.8-3.8-3.8z" fill="#FF9D1B"/><path d="M20.6 12.4l3.8 3.8h-7.6z" fill="#FFE48A"/></svg></span>
+    <span class="nom">F<i>ı</i>lon</span>
+  </a>
+  <nav class="nav" aria-label="Sections">
+    <button class="nav-lien actif" data-vue="offres"><span data-ico="carte"></span>Explorer</button>
+    <button class="nav-lien" data-vue="pilote"><span data-ico="pilote"></span>Pilote</button>
+    <button class="nav-lien" data-vue="suivi"><span data-ico="suivi"></span>Carnet <span class="compteur" data-compteur hidden></span></button>
+    <button class="nav-lien" data-vue="droits"><span data-ico="salaire"></span>Salaire</button>
+  </nav>
+  <button class="rang" id="b-rang" data-vue="suivi" title="Tes retours aident les suivants"><span class="losange" aria-hidden="true"></span><span id="rang-nom">Nouveau</span><b id="rang-n">0</b></button>
+</header>
+
+<main>
+  <!-- ============================== EXPLORER ============================== -->
+  <section id="vue-offres" class="vue">
+    <div class="heros">
+      <svg class="strates" id="strates" aria-hidden="true" preserveAspectRatio="xMidYMid slice"></svg>
+      <div class="heros-texte">
+        <p class="direct"><span class="pepite-vivante" aria-hidden="true"></span><span id="stat-maj">Base mise à jour…</span></p>
+        <h1>Trouve ton <span id="mot-mode">alternance</span>.<br><span class="veine-mot">Sache qui répond.</span></h1>
+        <p class="accroche">Les annonces autour de toi, les entreprises qui prennent des alternants même sans annonce, et ce que les autres étudiants ont vraiment vécu avec chacune.</p>
+        <form id="profil" class="phrase" autocomplete="off" onsubmit="return false" aria-label="Ta recherche en une phrase">
+          <span class="mot">Je cherche</span>
+          <span class="mode" role="radiogroup" aria-label="Je cherche"><button type="button" role="radio" data-mode="a" aria-checked="true">une alternance</button><button type="button" role="radio" data-mode="s" aria-checked="false">un stage</button></span>
+          <span class="mot">pour</span>
+          <span class="trou large"><input id="q-diplome" type="text" role="combobox" aria-expanded="false" aria-controls="q-diplomes" aria-label="Ton diplôme" placeholder="mon diplôme : BUT réseaux, CAP pâtissier…"><ul id="q-diplomes" class="suggestions" role="listbox" aria-label="Diplômes officiels" hidden></ul></span>
+          <span class="mot">autour de</span>
+          <span class="trou"><input id="p-ville" list="villes" placeholder="ma ville" aria-label="Ville"><datalist id="villes"></datalist></span>
+          <span class="mot">à moins de</span>
+          <span class="trou court"><select id="p-rayon" aria-label="Rayon"><option value="10">10 km</option><option value="20">20 km</option><option value="30" selected>30 km</option><option value="50">50 km</option><option value="80">80 km</option></select></span>
+          <button type="button" class="creuser" id="b-chercher"><span data-ico="pioche"></span>Creuser</button>
+        </form>
+        <p class="aide-phrase" id="aide-diplome">Pas encore de diplôme précis ? Choisis un domaine :</p>
+        <div class="domaines" id="domaines" role="radiogroup" aria-label="Domaine"></div>
+        <label class="mots"><span data-ico="recherche"></span><input id="p-mots" placeholder="Un mot en plus, si tu veux : réseau, vente, cuisine…" aria-label="Mots-clés"></label>
+      </div>
+      <aside class="veine" aria-label="La base de Filon">
+        <div class="veine-titre">Dans la base aujourd'hui</div>
+        <div class="veine-ligne"><b id="stat-offres">…</b><span>annonces d'alternance suivies</span></div>
+        <div class="veine-ligne"><b id="stat-recruteurs">…</b><span>entreprises qui prennent des alternants</span></div>
+        <div class="veine-ligne"><b id="stat-contacts">…</b><span>avec un moyen de les joindre</span></div>
+        <div class="veine-ligne"><b id="stat-signalements">0</b><span>retours d'étudiants</span></div>
+        <p class="veine-note">Relevée chaque jour depuis des sources publiques. Les retours viennent des étudiants, un par un.</p>
+      </aside>
+    </div>
+
+    <!-- Le réseau : la question du jour et ce que les étudiants ont signalé -->
+    <section class="reseau" id="reseau" aria-label="Le réseau Filon"></section>
+
+    <div class="resultats-tete" id="resultats">
+      <div class="onglets-resultats" role="tablist" aria-label="Ce que tu veux voir">
+        <button role="tab" class="actif" data-genre="o"><span data-ico="annonce"></span>Annonces <span id="nb-o">0</span></button>
+        <button role="tab" data-genre="r"><span data-ico="batiment"></span>Entreprises sans annonce <span id="nb-r">0</span></button>
+      </div>
+      <div class="filtres">
+        <button class="puce" data-filtre="direct" aria-pressed="false">Joignable tout de suite</button>
+        <button class="puce" data-filtre="nouvelles" aria-pressed="false">Moins de 3 jours</button>
+        <button class="puce" data-filtre="employeurs" aria-pressed="false">Sans les écoles</button>
+        <button class="puce" data-filtre="aide" aria-pressed="false">Aide de l'État</button>
+        <select id="tri" class="puce" aria-label="Trier"><option value="indice">Trier : meilleur indice</option><option value="recent">Trier : plus récentes</option><option value="proche">Trier : plus proches</option></select>
+        <button class="puce bascule-carte" id="b-carte" aria-pressed="false"><span data-ico="carte"></span>Carte</button>
+      </div>
+      <p id="resume" class="resume" aria-live="polite"></p>
+    </div>
+
+    <div class="disposition">
+      <ol id="liste" class="liste"></ol>
+      <div class="carte-boite">
+        <div id="carte" class="carte-geo" aria-label="Carte des pistes"></div>
+        <div class="carte-outils">
+          <button id="b-3d" class="outil-carte" aria-pressed="true" title="Vue en relief">3D</button>
+          <button id="b-recentrer" class="outil-carte" title="Revenir sur ma ville"><span data-ico="cible"></span></button>
+        </div>
+        <div class="legende"><span><i class="l-or"></i>Nouvelle annonce</span><span><i class="l-craie"></i>Annonce</span><span><i class="l-violet"></i>Sans annonce</span><span><i class="l-vert"></i>Répond aux étudiants</span><span><i class="l-gris"></i>École</span></div>
+      </div>
+    </div>
+
+    <ol class="etapes-filon" aria-label="Comment ça marche">
+      <li><span class="num">01</span><h3>On creuse pour toi</h3><p>Les annonces publiques et les entreprises qui prennent des alternants, reliées à l'entreprise réelle, avec le moyen de la joindre.</p></li>
+      <li><span class="num">02</span><h3>Tu postules sans y passer tes soirées</h3><p>Le Pilote choisit chaque jour les meilleures pistes pour ton diplôme et prépare chaque candidature. Tu valides.</p></li>
+      <li><span class="num">03</span><h3>Tu signales, comme sur Waze</h3><p>Réponse, silence, entretien, annonce fantôme : un clic. Entreprise par entreprise, tout le monde voit où ça vaut le coup.</p></li>
+    </ol>
+  </section>
+
+  <!-- ============================== PILOTE ============================== -->
+  <section id="vue-pilote" class="vue" hidden>
+    <div class="page-tete"><p class="sur">Tu ne postules plus une par une</p><h1>Le <span class="veine-mot">Pilote</span></h1><p>Tu remplis ton profil une fois. Chaque jour, le Pilote choisit les pistes où tu as le plus de chances, écrit une candidature pour chacune, et les envoie quand tu valides. Il te rappelle de relancer, et il retient qui répond.</p></div>
+    <ol class="pilote-etapes" id="pilote-etapes"><li data-e="1" class="actif"><b>1</b>Ton profil</li><li data-e="2"><b>2</b>Ton filon du jour</li><li data-e="3"><b>3</b>Envoyé</li></ol>
+    <div id="pilote" class="pilote"></div>
+  </section>
+
+  <!-- ============================== CARNET ============================== -->
+  <section id="vue-suivi" class="vue" hidden>
+    <div class="page-tete"><p class="sur">Tes candidatures et tes retours</p><h1>Ton <span class="veine-mot">carnet</span></h1><p>Filon te dit quand relancer, puis te demande ce qui s'est passé. Un clic, et ta réponse aide tous ceux qui visent la même entreprise.</p></div>
+    <div id="rang-carte" class="rang-carte"></div>
+    <div id="suivi" class="suivi"></div>
+  </section>
+
+  <!-- ============================== SALAIRE ============================== -->
+  <section id="vue-droits" class="vue" hidden>
+    <div class="page-tete"><p class="sur">Calculé avec les règles officielles</p><h1>Ton salaire <span class="veine-mot">d'apprenti</span></h1><p>Le minimum légal selon ton âge et ton année de contrat, et ce que l'État verse à l'entreprise qui t'embauche.</p></div>
+    <div class="droits">
+      <div class="panneau">
+        <div class="reglages">
+          <label>Ton âge <b id="v-age">20 ans</b><input id="p-age" type="range" min="16" max="30" value="20"></label>
+          <div class="libelle">Année de contrat<div class="segments" id="p-annee"><button data-v="1" class="actif">1re</button><button data-v="2">2e</button><button data-v="3">3e</button></div></div>
+          <div class="libelle">Début du contrat<div class="segments" id="p-debut" role="group" aria-label="Début du contrat"><button data-v="avant">Avant 2027</button><button data-v="apres">En 2027 ou après</button><button data-v="">Je ne sais pas</button></div><small class="note-debut" id="debut-pilote" hidden></small></div>
+          <label>Diplôme préparé<select id="p-niveau"><option value="3">CAP</option><option value="4">Bac pro, BP</option><option value="5">BTS (bac + 2)</option><option value="6" selected>BUT, licence (bac + 3)</option><option value="7">Master, ingénieur (bac + 5)</option></select></label>
+        </div>
+        <div class="lingot">
+          <span>Au minimum, chaque mois (brut)</span>
+          <div class="montant" id="salaire">—</div>
+          <div class="jauge"><span id="jauge"></span></div>
+          <p id="salaire-detail"></p>
+        </div>
+      </div>
+      <div class="panneau">
+        <h2>Ce que l'État verse à l'entreprise</h2>
+        <p class="petit">Pour une entreprise de moins de 250 salariés, l'État paie une partie de ta première année : sans date limite pour un CAP ou un bac pro ; pour un BTS, un BUT ou un master, seulement si le contrat commence avant le 1er janvier 2027.</p>
+        <div id="aides" class="aides"></div>
+        <p class="sources">Sources officielles : <a id="src-salaire" target="_blank" rel="noopener">salaire de l'apprenti</a> · <a id="src-smic" target="_blank" rel="noopener">Smic</a> · <a id="src-aides" target="_blank" rel="noopener">aides à l'embauche</a></p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<dialog id="fenetre"><div class="fenetre"><button class="fermer" aria-label="Fermer" onclick="this.closest('dialog').close()">×</button><div id="fenetre-corps"></div></div></dialog>
+
+<footer class="pied">
+  <div class="agents">
+    <span class="agents-titre">Creusé chaque jour par six agents</span>
+    <ul>
+      <li><b>Collecteur</b> relève les annonces</li><li><b>Cartographe</b> identifie les entreprises</li><li><b>Réseau</b> compte qui répond</li>
+      <li><b>Plume</b> écrit les candidatures</li><li><b>Coach</b> tient les règles à jour</li><li><b>Écoles</b> note les CFA</li>
+    </ul>
+  </div>
+  <p>Filon est un service d'A&R Executive. Tes réglages, candidatures et retours restent dans ce navigateur : rien n'est envoyé. Sources : La bonne alternance et l'API Apprentissage (offres, entreprises à fort potentiel d'embauche), pages carrières d'entreprises, registre SIRENE, API Géo, Inserjeunes, service-public.fr, répertoire des diplômes de France compétences. Sites, adresses de contact et téléphones publiés par les commerces et artisans : Base nationale des commerces ouverte, © les contributeurs d'OpenStreetMap (licence ODbL), et annuaire des entreprises RGE de l'ADEME (licence ouverte). Carte © OpenStreetMap, OpenFreeMap.</p>
+  <p class="liens-legaux"><a href="mentions-legales.html">Mentions légales</a> · <a href="confidentialite.html">Tes données</a></p>
+</footer>
+
+<nav class="nav-mobile" aria-label="Sections">
+  <button class="actif" data-vue="offres"><span data-ico="carte"></span>Explorer</button>
+  <button data-vue="pilote"><span data-ico="pilote"></span>Pilote</button>
+  <button data-vue="suivi"><span data-ico="suivi"></span>Carnet<i class="compteur" data-compteur hidden></i></button>
+  <button data-vue="droits"><span data-ico="salaire"></span>Salaire</button>
+</nav>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.min.js"></script>
+<script src="config.js"></script>
+<script src="app.js?v=51"></script>
+</body>
+</html>
